@@ -28,7 +28,8 @@ inThisBuild(
         url("https://www.thesamet.com")
       )
     ),
-    PB.protocVersion := protobufJava.revision
+    // PGV publishes Java descriptors generated with protoc 3.x.
+    PB.protocVersion := "3.25.9"
   )
 )
 
@@ -54,7 +55,7 @@ lazy val core = projectMatrix
       "com.thesamet.scalapb" %% "scalapb-runtime" % scalapbVersion % "protobuf"
     ),
     Compile / PB.targets := Seq(
-      PB.gens.java -> (Compile / sourceManaged).value / "scalapb",
+      PB.gens.java(protobufJava.revision) -> (Compile / sourceManaged).value / "scalapb",
       scalapb.gen() -> (Compile / sourceManaged).value / "scalapb"
     ),
     Compile / packageBin / packageOptions +=
@@ -104,7 +105,7 @@ lazy val codeGen = projectMatrix
     ),
     Compile / PB.protoSources += core.base / "src" / "main" / "protobuf",
     Compile / PB.targets := Seq(
-      PB.gens.java -> (Compile / sourceManaged).value / "scalapb"
+      PB.gens.java(protobufJava.revision) -> (Compile / sourceManaged).value / "scalapb"
     ),
     compileOrder := CompileOrder.JavaThenScala
   )
