@@ -13,7 +13,7 @@ object preprocessor {
         "scala",
         Artifact(
           "com.thesamet.scalapb",
-          "scalapb-validate-codegen_2.12",
+          s"scalapb-validate-codegen_${scalapb.compiler.Version.scalaBinaryVersion}",
           scalapb.validate.compiler.BuildInfo.version
         ),
         "scalapb.validate.compiler.ValidatePreprocessor$",

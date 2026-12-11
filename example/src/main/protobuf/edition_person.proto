@@ -1,0 +1,9 @@
+edition = "2026";
+
+package myexample;
+
+import "validate/validate.proto";
+
+message EditionPerson {
+  string name = 1 [(validate.rules).string.min_len = 1];
+}

@@ -41,14 +41,13 @@ object CodeGenerator extends CodeGenApp {
       case Right(params) =>
         val implicits =
           DescriptorImplicits.fromCodeGenRequest(params, request)
-        CodeGenResponse.succeed(
+        PluginResponse.succeed(
           (for {
             file <- request.filesToGenerate
             message <- file.getMessageTypes().asScala
             if (!message.getOptions
               .getExtension(asLiteExtension(Validate.ignored)))
-          } yield new MessagePrinter(implicits, message).result()).flatten,
-          Set(CodeGeneratorResponse.Feature.FEATURE_PROTO3_OPTIONAL)
+          } yield new MessagePrinter(implicits, message).result()).flatten
         )
       case Left(error) =>
         CodeGenResponse.fail(error)

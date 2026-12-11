@@ -44,7 +44,15 @@ jobs:
       env:
         VALIDATE_TEST_VERSION: 0.4.0-ci
       run: |
-        sbt "set ThisBuild / version := \"$VALIDATE_TEST_VERSION\"" "codeGenJVM2_12/publishLocal" "coreJVM2_13/publishLocal"
+        sbt "set ThisBuild / version := \"$VALIDATE_TEST_VERSION\"" "codeGenJVM2_12/publishLocal" "codeGenJVM3/publishLocal" "coreJVM2_13/publishLocal"
+
+    - name: Run the example on sbt 2
+      if: matrix.scala == 'JVM2_13'
+      env:
+        VALIDATE_TEST_VERSION: 0.4.0-ci
+      run: |
+        cd example
+        sbt --sbt-version 2.1.0 "-Dscalapb.validate.version=$VALIDATE_TEST_VERSION" clean run
 
     - name: Set up Java 8 for the example
       if: matrix.scala == 'JVM2_13'

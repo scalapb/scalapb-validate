@@ -1,5 +1,6 @@
 package myexample
 
+import myexample.edition_person.{EditionPerson, EditionPersonValidator}
 import myexample.proto3.{Person, PersonValidator}
 import scalapb.validate.{Failure, ValidationFailure}
 
@@ -21,6 +22,13 @@ object Main {
           Person(age = 20, name = Some("John"))
         )
         .isSuccess
+    )
+
+    assert(
+      EditionPersonValidator.validate(EditionPerson().withName("John")).isSuccess
+    )
+    assert(
+      EditionPersonValidator.validate(EditionPerson().withName("")).isFailure
     )
   }
 }

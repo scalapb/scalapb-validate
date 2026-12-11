@@ -15,6 +15,8 @@ To run this test suite against scalapb-validate:
 ## Using scalapb-validate with ScalaPB 1.0
 
 The 0.4 release line uses ScalaPB 1.0 and the matching PGV common protos.
+The sbt example runs on sbt 1 and sbt 2 with sbt-protoc 1.1.0 and includes
+both proto3 and Edition 2026 messages.
 
 1. Add the generator and sbt plugin to `project/plugins.sbt`.
    ```scala
