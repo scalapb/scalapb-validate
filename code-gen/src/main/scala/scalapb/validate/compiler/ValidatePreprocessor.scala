@@ -1,5 +1,7 @@
 package scalapb.validate.compiler
 
+import scalapb.validate.compiler.ProtobufExtensions.asLiteExtension
+
 import com.google.protobuf.ExtensionRegistry
 import protocgen.{CodeGenApp, CodeGenRequest, CodeGenResponse}
 import scalapb.options.Scalapb
@@ -82,8 +84,8 @@ class ProcessRequest(req: CodeGenRequest) {
 
     val validateOptions = file
       .getOptions()
-      .getExtension(Scalapb.options)
-      .getExtension(scalapb.validate.Validate.file)
+      .getExtension(asLiteExtension(Scalapb.options))
+      .getExtension(asLiteExtension(scalapb.validate.Validate.file))
     // Set rules done first, since Cats NonEmptySet is more specific and should override.
     val ts = (
       if (validateOptions.getUniqueToSet) SetRules else Nil
@@ -95,7 +97,7 @@ class ProcessRequest(req: CodeGenRequest) {
     b.addAllFieldTransformations(
       file
         .getOptions()
-        .getExtension(Scalapb.options)
+        .getExtension(asLiteExtension(Scalapb.options))
         .getFieldTransformationsList()
         .asScala
         .flatMap(expandTransformation(_))
@@ -119,9 +121,9 @@ class ProcessRequest(req: CodeGenRequest) {
   }
 
   def expandTransformation(t: FieldTransformation): Seq[FieldTransformation] =
-    if (!t.getWhen().getOptions().hasExtension(Validate.rules)) Seq.empty
+    if (!t.getWhen().getOptions().hasExtension(asLiteExtension(Validate.rules))) Seq.empty
     else {
-      val fieldRules = t.getWhen.getOptions().getExtension(Validate.rules)
+      val fieldRules = t.getWhen.getOptions().getExtension(asLiteExtension(Validate.rules))
       if (fieldRules.hasRepeated() || fieldRules.hasMap()) Seq.empty
       else {
         val rep = t
@@ -143,8 +145,8 @@ class ProcessRequest(req: CodeGenRequest) {
               .build()
           )
 
-        val hasScalaType = t.getSet.getExtension(Scalapb.field).hasType()
-        val scalaType = t.getSet.getExtension(Scalapb.field).getType()
+        val hasScalaType = t.getSet.getExtension(asLiteExtension(Scalapb.field)).hasType()
+        val scalaType = t.getSet.getExtension(asLiteExtension(Scalapb.field)).getType()
 
         val mapKeyBuilder = t
           .toBuilder()
@@ -160,7 +162,7 @@ class ProcessRequest(req: CodeGenRequest) {
             .setExtension(
               Scalapb.field,
               t.getSet
-                .getExtension(Scalapb.field)
+                .getExtension(asLiteExtension(Scalapb.field))
                 .toBuilder
                 .clearType()
                 .setKeyType(scalaType)
@@ -191,7 +193,7 @@ class ProcessRequest(req: CodeGenRequest) {
             .setExtension(
               Scalapb.field,
               t.getSet
-                .getExtension(Scalapb.field)
+                .getExtension(asLiteExtension(Scalapb.field))
                 .toBuilder
                 .clearType()
                 .setValueType(scalaType)

@@ -1,5 +1,7 @@
 package scalapb.validate.compiler
 
+import scalapb.validate.compiler.ProtobufExtensions.asLiteExtension
+
 import com.google.protobuf.Descriptors.{Descriptor, FieldDescriptor}
 import com.google.protobuf.ExtensionRegistry
 import com.google.protobuf.compiler.PluginProtos.CodeGeneratorResponse
@@ -43,7 +45,7 @@ object CodeGenerator extends CodeGenApp {
           (for {
             file <- request.filesToGenerate
             message <- file.getMessageTypes().asScala
-            if (!message.getOptions.getExtension(Validate.ignored))
+            if (!message.getOptions.getExtension(asLiteExtension(Validate.ignored)))
           } yield new MessagePrinter(implicits, message).result()).flatten,
           Set(CodeGeneratorResponse.Feature.FEATURE_PROTO3_OPTIONAL)
         )
@@ -130,7 +132,7 @@ class MessagePrinter(
       fieldRulesGroup ++
         message.getOneofs.asScala.toSeq.flatMap(formattedRulesForOneofs)
 
-    val isDisabled = message.getOptions().getExtension(Validate.disabled)
+    val isDisabled = message.getOptions().getExtension(asLiteExtension(Validate.disabled))
 
     fp.add(
       s"def validate(input: ${message.scalaType.fullName}): $Result ="
@@ -152,7 +154,7 @@ class MessagePrinter(
         .print(
           message.getNestedTypes.asScala
             .filterNot(
-              _.getOptions().getExtension(Validate.ignored).booleanValue()
+              _.getOptions().getExtension(asLiteExtension(Validate.ignored)).booleanValue()
             )
         )((fp, fd) => new MessagePrinter(implicits, fd).printObject(fp))
     ).add("}")
@@ -194,7 +196,7 @@ class MessagePrinter(
 
   def ruleForField(fd: FieldDescriptor): Option[Rule] = {
     val rulesProto =
-      FieldRules.fromJavaProto(fd.getOptions.getExtension(Validate.rules))
+      FieldRules.fromJavaProto(fd.getOptions.getExtension(asLiteExtension(Validate.rules)))
 
     val rules = innerRulesForField(fd)
     val maybeEmptyRule =
@@ -212,7 +214,7 @@ class MessagePrinter(
 
   def innerRulesForField(fd: FieldDescriptor): Seq[Rule] = {
     val rulesProto =
-      FieldRules.fromJavaProto(fd.getOptions.getExtension(Validate.rules))
+      FieldRules.fromJavaProto(fd.getOptions.getExtension(asLiteExtension(Validate.rules)))
 
     val rules = RulesGen.rulesSingle(fd, rulesProto, implicits)
 
@@ -267,7 +269,7 @@ class MessagePrinter(
         !fd.supportsPresence && !fd.isRepeated && !fd.isInOneof && !rulesProto.getMessage.getSkip &&
           !fd.getMessageType.getFullName.startsWith("google.protobuf") &&
           !fd.getMessageType.getFile.scalaOptions
-            .getExtension(scalapb.validate.Validate.file)
+            .getExtension(asLiteExtension(scalapb.validate.Validate.file))
             .getSkip
       )(
         Rule.messageValidate(validatorName(fd.getMessageType).fullName)
@@ -277,7 +279,7 @@ class MessagePrinter(
         (fd.supportsPresence || fd.isInOneof) && !rulesProto.getMessage.getSkip &&
           !fd.getMessageType.getFullName.startsWith("google.protobuf") &&
           !fd.getMessageType.getFile.scalaOptions
-            .getExtension(scalapb.validate.Validate.file)
+            .getExtension(asLiteExtension(scalapb.validate.Validate.file))
             .getSkip
       )(
         OptionalFieldRule(
@@ -297,7 +299,7 @@ class MessagePrinter(
   }
 
   def formattedRulesForOneofs(oneof: OneofDescriptor): Seq[Seq[String]] = {
-    val isRequired = oneof.getOptions().getExtension(Validate.required)
+    val isRequired = oneof.getOptions().getExtension(asLiteExtension(Validate.required))
     if (isRequired) Seq(Seq(s"""scalapb.validate.RequiredValidation("${oneof
         .getName()}", input.${oneof.scalaName.name})"""))
     else Seq.empty
@@ -318,12 +320,12 @@ class MessagePrinter(
       s"_root_.scalapb.validate.Validator.assertValid(this)(${validatorName(message).fullName})"
     )
     val msgOpts = message.messageOptions
-      .getExtension(scalapb.validate.Validate.message)
+      .getExtension(asLiteExtension(scalapb.validate.Validate.message))
 
     val fileOpts = message
       .getFile()
       .scalaOptions
-      .getExtension(scalapb.validate.Validate.file)
+      .getExtension(asLiteExtension(scalapb.validate.Validate.file))
 
     val insertValidation =
       if (msgOpts.hasInsertValidatorInstance())
