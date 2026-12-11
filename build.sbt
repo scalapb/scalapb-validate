@@ -120,7 +120,11 @@ lazy val codeGenJVM212 = codeGen.jvm(Scala212)
 lazy val protocGenScalaPbValidate =
   protocGenProject("protoc-gen-scalapb-validate", codeGenJVM212)
     .settings(
-      Compile / mainClass := Some("scalapb.validate.compiler.CodeGenerator")
+      Compile / mainClass := Some("scalapb.validate.compiler.CodeGenerator"),
+      assembly / assemblyMergeStrategy := {
+        case path if path.endsWith("module-info.class") => MergeStrategy.discard
+        case path => (assembly / assemblyMergeStrategy).value(path)
+      }
     )
 
 lazy val e2e = projectMatrix
