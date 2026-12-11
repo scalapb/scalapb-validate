@@ -9,8 +9,6 @@ val Scala3 = "3.3.9"
 
 publish / skip := true
 
-sonatypeProfileName := "com.thesamet"
-
 def protobufJava = "com.google.protobuf" % "protobuf-java" % "4.37.0"
 
 inThisBuild(
