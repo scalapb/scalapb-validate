@@ -13,7 +13,7 @@ class RequiredSpec extends munit.FunSuite {
 
   test("Container should fail parsing empty message") {
     interceptMessage[InvalidProtocolBufferException](
-      "Message missing required fields."
+      "Message missing required fields: requiredMsg"
     ) {
       Container.parseFrom(Array.empty[Byte])
     }
