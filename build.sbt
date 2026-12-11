@@ -1,17 +1,17 @@
 import Settings.stdSettings
 import scalapb.compiler.Version.scalapbVersion
 
-val Scala213 = "2.13.15"
+val Scala213 = "2.13.18"
 
-val Scala212 = "2.12.20"
+val Scala212 = "2.12.21"
 
-val Scala3 = "3.3.6"
+val Scala3 = "3.3.9"
 
 publish / skip := true
 
 sonatypeProfileName := "com.thesamet"
 
-def protobufJava = "com.google.protobuf" % "protobuf-java" % "3.25.8"
+def protobufJava = "com.google.protobuf" % "protobuf-java" % "4.37.0"
 
 inThisBuild(
   List(
@@ -32,7 +32,10 @@ inThisBuild(
   )
 )
 
-val pgvVersion = "0.6.13"
+val pgvVersion = "1.3.3"
+val pgvScalaVersion = sys.props.getOrElse("scalapb.validate.pgv.version", "1.3.3-2")
+val pgvProto = "com.thesamet.scalapb.common-protos" %% "pgv-proto-scalapb_1.0" % pgvScalaVersion
+val json4sVersion = sys.props.getOrElse("scalapb.json4s.version", "1.0.0")
 val munitSettings = Seq(
   libraryDependencies += "org.scalameta" %% "munit" % "1.0.3" % Test,
   testFrameworks += new TestFramework("munit.Framework")
@@ -46,8 +49,8 @@ lazy val core = projectMatrix
   .settings(
     name := "scalapb-validate-core",
     libraryDependencies ++= Seq(
-      "com.thesamet.scalapb.common-protos" %% "pgv-proto-scalapb_0.11" % (pgvVersion + "-0"),
-      "com.thesamet.scalapb.common-protos" %% "pgv-proto-scalapb_0.11" % (pgvVersion + "-0") % "protobuf",
+      pgvProto,
+      pgvProto % "protobuf",
       "com.thesamet.scalapb" %% "scalapb-runtime" % scalapbVersion % "protobuf"
     ),
     Compile / PB.targets := Seq(
@@ -96,8 +99,8 @@ lazy val codeGen = projectMatrix
       // gets in through the common-protos dependency.
       "com.thesamet.scalapb" %% "scalapb-runtime" % scalapbVersion,
       "com.thesamet.scalapb" %% "scalapb-runtime" % scalapbVersion % "protobuf",
-      "com.thesamet.scalapb.common-protos" %% "pgv-proto-scalapb_0.11" % (pgvVersion + "-0") % "protobuf",
-      "com.thesamet.scalapb.common-protos" %% "pgv-proto-scalapb_0.11" % (pgvVersion + "-0")
+      pgvProto % "protobuf",
+      pgvProto
     ),
     Compile / PB.protoSources += core.base / "src" / "main" / "protobuf",
     Compile / PB.targets := Seq(
@@ -129,11 +132,11 @@ lazy val e2e = projectMatrix
     crossScalaVersions := Seq(Scala212, Scala213),
     codeGenClasspath := (codeGenJVM212 / Compile / fullClasspath).value,
     libraryDependencies ++= Seq(
-      "com.thesamet.scalapb" %% "scalapb-json4s" % "0.12.1",
+      "com.thesamet.scalapb" %% "scalapb-json4s" % json4sVersion,
       "org.typelevel" %% "cats-core" % "2.12.0",
       "io.undertow" % "undertow-core" % "2.3.18.Final",
       "eu.timepit" %% "refined" % "0.11.2",
-      "io.envoyproxy.protoc-gen-validate" % "pgv-java-stub" % pgvVersion % "protobuf"
+      "build.buf.protoc-gen-validate" % "pgv-java-stub" % pgvVersion % "protobuf"
     ),
     TestProtosGenerator.generateAllTypesProtoSettings,
     Compile / PB.protoSources += (Compile / sourceManaged).value / "protobuf",
