@@ -121,9 +121,11 @@ class ProcessRequest(req: CodeGenRequest) {
   }
 
   def expandTransformation(t: FieldTransformation): Seq[FieldTransformation] =
-    if (!t.getWhen().getOptions().hasExtension(asLiteExtension(Validate.rules))) Seq.empty
+    if (!t.getWhen().getOptions().hasExtension(asLiteExtension(Validate.rules)))
+      Seq.empty
     else {
-      val fieldRules = t.getWhen.getOptions().getExtension(asLiteExtension(Validate.rules))
+      val fieldRules =
+        t.getWhen.getOptions().getExtension(asLiteExtension(Validate.rules))
       if (fieldRules.hasRepeated() || fieldRules.hasMap()) Seq.empty
       else {
         val rep = t
@@ -145,8 +147,10 @@ class ProcessRequest(req: CodeGenRequest) {
               .build()
           )
 
-        val hasScalaType = t.getSet.getExtension(asLiteExtension(Scalapb.field)).hasType()
-        val scalaType = t.getSet.getExtension(asLiteExtension(Scalapb.field)).getType()
+        val hasScalaType =
+          t.getSet.getExtension(asLiteExtension(Scalapb.field)).hasType()
+        val scalaType =
+          t.getSet.getExtension(asLiteExtension(Scalapb.field)).getType()
 
         val mapKeyBuilder = t
           .toBuilder()

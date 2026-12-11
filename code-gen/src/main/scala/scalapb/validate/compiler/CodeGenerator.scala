@@ -45,7 +45,8 @@ object CodeGenerator extends CodeGenApp {
           (for {
             file <- request.filesToGenerate
             message <- file.getMessageTypes().asScala
-            if (!message.getOptions.getExtension(asLiteExtension(Validate.ignored)))
+            if (!message.getOptions
+              .getExtension(asLiteExtension(Validate.ignored)))
           } yield new MessagePrinter(implicits, message).result()).flatten,
           Set(CodeGeneratorResponse.Feature.FEATURE_PROTO3_OPTIONAL)
         )
@@ -132,7 +133,8 @@ class MessagePrinter(
       fieldRulesGroup ++
         message.getOneofs.asScala.toSeq.flatMap(formattedRulesForOneofs)
 
-    val isDisabled = message.getOptions().getExtension(asLiteExtension(Validate.disabled))
+    val isDisabled =
+      message.getOptions().getExtension(asLiteExtension(Validate.disabled))
 
     fp.add(
       s"def validate(input: ${message.scalaType.fullName}): $Result ="
@@ -154,7 +156,9 @@ class MessagePrinter(
         .print(
           message.getNestedTypes.asScala
             .filterNot(
-              _.getOptions().getExtension(asLiteExtension(Validate.ignored)).booleanValue()
+              _.getOptions()
+                .getExtension(asLiteExtension(Validate.ignored))
+                .booleanValue()
             )
         )((fp, fd) => new MessagePrinter(implicits, fd).printObject(fp))
     ).add("}")
@@ -162,7 +166,8 @@ class MessagePrinter(
   def content: String = {
     val fp = new FunctionalPrinter()
     val imports = fieldRules.flatMap(_._2.imports).distinct
-    val scalaPackage = message.getFile.scalaPackage.fullName.stripPrefix("_root_.")
+    val scalaPackage =
+      message.getFile.scalaPackage.fullName.stripPrefix("_root_.")
     fp.when(scalaPackage.nonEmpty)(_.add(s"package $scalaPackage", ""))
       .add()
       .seq(imports.map(i => s"import $i"))
@@ -197,7 +202,9 @@ class MessagePrinter(
 
   def ruleForField(fd: FieldDescriptor): Option[Rule] = {
     val rulesProto =
-      FieldRules.fromJavaProto(fd.getOptions.getExtension(asLiteExtension(Validate.rules)))
+      FieldRules.fromJavaProto(
+        fd.getOptions.getExtension(asLiteExtension(Validate.rules))
+      )
 
     val rules = innerRulesForField(fd)
     val maybeEmptyRule =
@@ -215,7 +222,9 @@ class MessagePrinter(
 
   def innerRulesForField(fd: FieldDescriptor): Seq[Rule] = {
     val rulesProto =
-      FieldRules.fromJavaProto(fd.getOptions.getExtension(asLiteExtension(Validate.rules)))
+      FieldRules.fromJavaProto(
+        fd.getOptions.getExtension(asLiteExtension(Validate.rules))
+      )
 
     val rules = RulesGen.rulesSingle(fd, rulesProto, implicits)
 
@@ -300,7 +309,8 @@ class MessagePrinter(
   }
 
   def formattedRulesForOneofs(oneof: OneofDescriptor): Seq[Seq[String]] = {
-    val isRequired = oneof.getOptions().getExtension(asLiteExtension(Validate.required))
+    val isRequired =
+      oneof.getOptions().getExtension(asLiteExtension(Validate.required))
     if (isRequired) Seq(Seq(s"""scalapb.validate.RequiredValidation("${oneof
         .getName()}", input.${oneof.scalaName.name})"""))
     else Seq.empty

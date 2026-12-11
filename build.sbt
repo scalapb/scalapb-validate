@@ -32,8 +32,10 @@ inThisBuild(
 )
 
 val pgvVersion = "1.3.3"
-val pgvScalaVersion = sys.props.getOrElse("scalapb.validate.pgv.version", "1.3.3-2")
-val pgvProto = "com.thesamet.scalapb.common-protos" %% "pgv-proto-scalapb_1.0" % pgvScalaVersion
+val pgvScalaVersion =
+  sys.props.getOrElse("scalapb.validate.pgv.version", "1.3.3-2")
+val pgvProto =
+  "com.thesamet.scalapb.common-protos" %% "pgv-proto-scalapb_1.0" % pgvScalaVersion
 val json4sVersion = sys.props.getOrElse("scalapb.json4s.version", "1.0.0")
 val munitSettings = Seq(
   libraryDependencies += "org.scalameta" %% "munit" % "1.0.3" % Test,
@@ -53,7 +55,9 @@ lazy val core = projectMatrix
       "com.thesamet.scalapb" %% "scalapb-runtime" % scalapbVersion % "protobuf"
     ),
     Compile / PB.targets := Seq(
-      PB.gens.java(protobufJava.revision) -> (Compile / sourceManaged).value / "scalapb",
+      PB.gens.java(
+        protobufJava.revision
+      ) -> (Compile / sourceManaged).value / "scalapb",
       scalapb.gen() -> (Compile / sourceManaged).value / "scalapb"
     ),
     Compile / packageBin / packageOptions +=
@@ -103,7 +107,9 @@ lazy val codeGen = projectMatrix
     ),
     Compile / PB.protoSources += core.base / "src" / "main" / "protobuf",
     Compile / PB.targets := Seq(
-      PB.gens.java(protobufJava.revision) -> (Compile / sourceManaged).value / "scalapb"
+      PB.gens.java(
+        protobufJava.revision
+      ) -> (Compile / sourceManaged).value / "scalapb"
     ),
     compileOrder := CompileOrder.JavaThenScala
   )
