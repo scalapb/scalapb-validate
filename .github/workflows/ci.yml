@@ -33,9 +33,13 @@ jobs:
         sbt scalafmtCheckAll scalafmtSbtCheck
 
     - name: Run example project
+      if: matrix.scala == 'JVM2_13'
+      env:
+        VALIDATE_TEST_VERSION: 0.4.0-ci
       run: |
+        sbt "set ThisBuild / version := \"$VALIDATE_TEST_VERSION\"" "codeGenJVM2_12/publishLocal" "coreJVM2_13/publishLocal"
         cd example
-        sbt run
+        sbt "-Dscalapb.validate.version=$VALIDATE_TEST_VERSION" run
   # Single final job for mergify.
   ci-passed:
     runs-on: ubuntu-latest
