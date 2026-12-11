@@ -162,7 +162,8 @@ class MessagePrinter(
   def content: String = {
     val fp = new FunctionalPrinter()
     val imports = fieldRules.flatMap(_._2.imports).distinct
-    fp.add(s"package ${message.getFile.scalaPackage.fullName}", "")
+    val scalaPackage = message.getFile.scalaPackage.fullName.stripPrefix("_root_.")
+    fp.when(scalaPackage.nonEmpty)(_.add(s"package $scalaPackage", ""))
       .add()
       .seq(imports.map(i => s"import $i"))
       .call(printObject)

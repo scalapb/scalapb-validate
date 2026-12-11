@@ -1,7 +1,5 @@
 package scalapb.validate.compiler
 
-import scalapb.validate.compiler.ProtobufExtensions.asLiteExtension
-
 import io.envoyproxy.pgv.validate.validate.RepeatedRules
 import scalapb.compiler.DescriptorImplicits
 import com.google.protobuf.Descriptors.FieldDescriptor
@@ -48,7 +46,7 @@ object RepeatedRulesGen {
       Rule.ifSet(
         rules.getUnique /* && !field
           .fieldOptions
-          .getExtension(asLiteExtension(scalapb.validate.Validate.field))
+          .getExtension(scalapb.validate.Validate.field)
           .getSkipUniqueCheck() */
       )(
         Rule.basic(
