@@ -32,12 +32,32 @@ jobs:
       run: |
         sbt scalafmtCheckAll scalafmtSbtCheck
 
-    - name: Run example project
+    - name: Set up Java 17 for release packaging
+      if: matrix.scala == 'JVM2_13'
+      uses: actions/setup-java@v5
+      with:
+        java-version: 17
+        distribution: temurin
+
+    - name: Stage the example's artifacts
       if: matrix.scala == 'JVM2_13'
       env:
         VALIDATE_TEST_VERSION: 0.4.0-ci
       run: |
         sbt "set ThisBuild / version := \"$VALIDATE_TEST_VERSION\"" "codeGenJVM2_12/publishLocal" "coreJVM2_13/publishLocal"
+
+    - name: Set up Java 8 for the example
+      if: matrix.scala == 'JVM2_13'
+      uses: actions/setup-java@v5
+      with:
+        java-version: 8
+        distribution: temurin
+
+    - name: Run example project
+      if: matrix.scala == 'JVM2_13'
+      env:
+        VALIDATE_TEST_VERSION: 0.4.0-ci
+      run: |
         cd example
         sbt "-Dscalapb.validate.version=$VALIDATE_TEST_VERSION" run
   # Single final job for mergify.

@@ -26,6 +26,8 @@ inThisBuild(
         url("https://www.thesamet.com")
       )
     ),
+    // Release jobs use JDK 17. Keep the generated Java classes compatible with Java 8.
+    javacOptions ++= Seq("--release", "8"),
     // PGV publishes Java descriptors generated with protoc 3.x.
     PB.protocVersion := "3.25.9"
   )
